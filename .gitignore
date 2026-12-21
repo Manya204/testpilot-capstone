@@ -35,3 +35,5 @@ Thumbs.db
 
 # MCP runtime artifacts
 .playwright-mcp/
+
+.github/hooks/logs/

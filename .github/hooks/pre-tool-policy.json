@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 .github/hooks/pre_tool_policy.py",
+        "powershell": "python .github/hooks/pre_tool_policy.py",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
