@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "powershell": "New-Item -ItemType Directory -Path '.github/hooks/logs' -Force | Out-Null; Add-Content '.github/hooks/logs/events.log' ('Session started: ' + (Get-Date -Format o))",
+        "bash": "mkdir -p .github/hooks/logs && echo \"Session started: $(date -Iseconds)\" >> .github/hooks/logs/events.log",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "powershell": "New-Item -ItemType Directory -Path '.github/hooks/logs' -Force | Out-Null; Add-Content '.github/hooks/logs/events.log' ('Tool executed: ' + (Get-Date -Format o))",
+        "bash": "mkdir -p .github/hooks/logs && echo \"Tool executed: $(date -Iseconds)\" >> .github/hooks/logs/events.log",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
