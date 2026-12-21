@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "github-personal": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/x/issues/readonly",
+      "headers": {
+        "Authorization": "Bearer ${TESTPILOT_GITHUB_PAT}"
+      },
+      "tools": [
+        "issue_read",
+        "list_issues",
+        "search_issues"
+      ]
+    },
+     "playwright": {
+      "type": "local",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--isolated",
+        "--browser",
+        "msedge"
+      ],
+      "tools": ["*"]
+    }
+  
+  }
+}

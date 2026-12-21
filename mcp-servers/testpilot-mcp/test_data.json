@@ -1,0 +1,32 @@
+[
+  {
+    "id": "TC-001",
+    "requirement": "REQ-001",
+    "title": "Valid login",
+    "status": "passed"
+  },
+  {
+    "id": "TC-002",
+    "requirement": "REQ-001",
+    "title": "Invalid password",
+    "status": "passed"
+  },
+  {
+    "id": "TC-003",
+    "requirement": "REQ-002",
+    "title": "Create test case",
+    "status": "passed"
+  },
+  {
+    "id": "TC-004",
+    "requirement": "REQ-002",
+    "title": "Duplicate test case validation",
+    "status": "failed"
+  },
+  {
+    "id": "TC-005",
+    "requirement": "REQ-003",
+    "title": "Export test report",
+    "status": "pending"
+  }
+]

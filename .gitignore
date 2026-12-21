@@ -32,3 +32,6 @@ playwright-report/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# MCP runtime artifacts
+.playwright-mcp/

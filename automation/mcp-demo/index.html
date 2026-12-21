@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TestPilot MCP Demo</title>
+</head>
+<body>
+    <h1>TestPilot - Test Case Creation</h1>
+
+    <form id="testForm">
+        <label for="testName">Test Case Name</label>
+        <input id="testName" type="text" required>
+
+        <button type="submit">Create Test Case</button>
+    </form>
+
+    <p id="result" role="status"></p>
+
+    <script>
+        document.getElementById("testForm")
+            .addEventListener("submit", function(event) {
+                event.preventDefault();
+
+                const name =
+                    document.getElementById("testName").value;
+
+                document.getElementById("result").textContent =
+                    "Test case created: " + name;
+            });
+    </script>
+</body>
+</html>
