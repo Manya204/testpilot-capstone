@@ -3,7 +3,7 @@ import sqlite3
 from typing import Any
 
 from app import security
-from app.db import transaction, utc_now
+from app.db import immediate_transaction, transaction, utc_now
 from app.errors import conflict, invalid, not_found
 from app.repositories import sessions as sessions_repo
 from app.repositories import users as users_repo
@@ -44,27 +44,31 @@ def list_all(conn: sqlite3.Connection, limit: int, offset: int) -> dict[str, Any
 
 
 def update(conn: sqlite3.Connection, user_id: int, data: UserUpdate) -> dict[str, Any]:
-    """Update email/role/active flag, protecting the last active Admin."""
-    row = _require(conn, user_id)
+    """Update email/role/active flag, protecting the last active Admin.
+
+    The guard reads and the write run inside one ``BEGIN IMMEDIATE`` transaction so two concurrent
+    demotions cannot both pass the "at least one active Admin" check.
+    """
     changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
     if "is_active" in changes:
         changes["is_active"] = int(changes["is_active"])
 
-    was_active_admin = row["role"] == "Admin" and bool(row["is_active"])
-    new_role = changes.get("role", row["role"])
-    new_active = bool(changes.get("is_active", row["is_active"]))
-    if was_active_admin and not (new_role == "Admin" and new_active):
-        if users_repo.count_active_admins(conn) <= 1:
-            raise invalid("Change would leave zero active Admins")
-
-    if "email" in changes and changes["email"].lower() != row["email"].lower():
-        if users_repo.get_by_email(conn, changes["email"]):
-            raise conflict("Username or email already exists")
-
     now = utc_now()
-    revoke = "is_active" in changes and not new_active or new_role != row["role"]
     try:
-        with transaction(conn):
+        with immediate_transaction(conn):
+            row = _require(conn, user_id)
+            was_active_admin = row["role"] == "Admin" and bool(row["is_active"])
+            new_role = changes.get("role", row["role"])
+            new_active = bool(changes.get("is_active", row["is_active"]))
+            if was_active_admin and not (new_role == "Admin" and new_active):
+                if users_repo.count_active_admins(conn) <= 1:
+                    raise invalid("Change would leave zero active Admins")
+
+            if "email" in changes and changes["email"].lower() != row["email"].lower():
+                if users_repo.get_by_email(conn, changes["email"]):
+                    raise conflict("Username or email already exists")
+
+            revoke = "is_active" in changes and not new_active or new_role != row["role"]
             users_repo.update(conn, user_id, changes, now)
             if revoke:
                 sessions_repo.revoke_for_user(conn, user_id, now)

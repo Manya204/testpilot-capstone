@@ -1,4 +1,5 @@
 """Shared fixtures. All data is synthetic; passwords are generated per test session."""
+import os
 import secrets
 from typing import Any
 
@@ -9,6 +10,7 @@ from app import security
 from app.db import connect, init_db, utc_now
 from app.main import create_app
 from app.repositories import users as users_repo
+from app.services import throttle
 
 PASSWORD = secrets.token_urlsafe(16)
 
@@ -31,6 +33,22 @@ def login_headers(client: TestClient, username: str) -> dict[str, str]:
     resp = client.post("/api/v1/auth/login", json={"username": username, "password": PASSWORD})
     assert resp.status_code == 200, resp.text
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
+
+
+@pytest.fixture(autouse=True)
+def _isolate_testpilot_env(monkeypatch):
+    """Do not inherit TESTPILOT_* settings from the developer's shell or a harness (e.g. a tiny
+    login limit or a custom CORS origin would otherwise change test outcomes)."""
+    for name in [k for k in os.environ if k.startswith("TESTPILOT_")]:
+        monkeypatch.delenv(name)
+
+
+@pytest.fixture(autouse=True)
+def _reset_login_throttle():
+    """Isolate tests: login failure state is process-global."""
+    throttle.reset_all()
+    yield
+    throttle.reset_all()
 
 
 @pytest.fixture

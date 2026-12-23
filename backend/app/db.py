@@ -63,3 +63,19 @@ def transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     except BaseException:
         conn.rollback()
         raise
+
+
+@contextmanager
+def immediate_transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """Run a block under ``BEGIN IMMEDIATE`` so reads used for guards and the following writes are atomic.
+
+    SQLite takes the write lock up front (other writers wait up to the connection timeout), which
+    prevents check-then-write races. Commits on success and rolls back on any error.
+    """
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield conn
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise

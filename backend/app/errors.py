@@ -16,6 +16,7 @@ _CODES = {
     404: "not_found",
     405: "method_not_allowed",
     409: "conflict",
+    429: "too_many_attempts",
     422: "validation_error",
 }
 
@@ -24,9 +25,15 @@ class AppError(Exception):
     """Domain error mapped to an HTTP status."""
 
     def __init__(
-        self, status_code: int, code: str, message: str, details: list[Any] | None = None
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: list[Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
+        self.headers = headers
         self.status_code = status_code
         self.code = code
         self.message = message
@@ -58,6 +65,8 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        if exc.headers:
+            headers = {**(headers or {}), **exc.headers}
         return JSONResponse(
             _body(exc.code, exc.message, exc.details), status_code=exc.status_code, headers=headers
         )

@@ -47,9 +47,9 @@ backend/
 
 Rules: routers do no SQL; repositories take only bound parameters; dynamic sort/filter columns come from an allow-list, never from user input directly.
 
-## 3. Frontend structure (planned)
+## 3. Frontend structure (implemented, issue #7; see `docs/frontend.md`)
 
-Pages: Login, Dashboard, Requirements, Test Cases, Executions, Defects, Users (Admin only). Token kept in memory (sessionStorage fallback is an [ASSUMPTION]); an API client attaches `Authorization: Bearer`; 401 redirects to login; UI hides Admin-only actions but the server remains the authority.
+Pages: Login, Dashboard, Requirements, Test Cases, Executions, Defects, Reports, Users (Admin only), Account. Token is kept in `sessionStorage` (decision recorded in `docs/frontend.md` §4; memory-only was rejected because reloads would force re-login); an API client attaches `Authorization: Bearer`; 401 (other than `invalid_credentials`) redirects to login; UI hides Admin-only actions but the server remains the authority. Hash routing; runtime dependencies are `react` and `react-dom` only.
 
 ## 4. Authentication and sessions
 

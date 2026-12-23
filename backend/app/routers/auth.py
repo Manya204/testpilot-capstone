@@ -1,5 +1,5 @@
 """Authentication endpoints."""
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 
 from app.deps import AnyUser, Conn
 from app.schemas import ChangePasswordRequest, LoginRequest
@@ -9,9 +9,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login")
-def login(body: LoginRequest, conn: Conn) -> dict:
-    """Exchange credentials for a bearer token."""
-    return service.login(conn, body.username, body.password)
+def login(body: LoginRequest, request: Request, conn: Conn) -> dict:
+    """Exchange credentials for a bearer token (throttled per username and client IP)."""
+    client_ip = request.client.host if request.client else None
+    return service.login(conn, body.username, body.password, client_ip)
 
 
 @router.post("/logout", status_code=204, response_class=Response)
