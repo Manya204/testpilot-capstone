@@ -16,7 +16,7 @@ Verify every requirement in [requirements.md](requirements.md) with traceable te
 | API / integration | Pytest + FastAPI `TestClient` | `automation/api/` [ASSUMPTION] | Endpoints against a temporary SQLite DB per test/session |
 | Database | Pytest | `backend/tests/` | FK enforcement, CHECK constraints, cascade/restrict behaviour |
 | E2E / UI | Playwright | `automation/e2e/` | Browser journeys against running backend + frontend |
-| Frontend component | [PROPOSED] Vitest | `frontend/` | Needs approval (new framework) |
+| Frontend component | Vitest + React Testing Library (approved for issue #7) | `frontend/src/**/*.test.ts(x)` | Auth, RBAC navigation, validation, error handling, key pages, CSV export; `fetch` stubbed in tests only. Written, **not yet executed** |
 
 ## 3. Environments and data
 

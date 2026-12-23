@@ -10,7 +10,7 @@ from app.db import format_ts, transaction, utc_now
 from app.errors import AppError
 from app.repositories import sessions as sessions_repo
 from app.repositories import users as users_repo
-
+from app.services import throttle
 
 @dataclass(frozen=True)
 class CurrentUser:
@@ -26,8 +26,11 @@ def _unauthorized(message: str = "Invalid or expired credentials") -> AppError:
     return AppError(401, "unauthorized", message)
 
 
-def login(conn: sqlite3.Connection, username: str, password: str) -> dict[str, Any]:
-    """Verify credentials and open a session."""
+def login(
+    conn: sqlite3.Connection, username: str, password: str, client_ip: str | None = None
+) -> dict[str, Any]:
+    """Verify credentials and open a session; failures feed the login throttle."""
+    throttle.check_allowed(username, client_ip)
     user = users_repo.get_by_username(conn, username)
     if user is None:
         security.dummy_verify(password)
@@ -35,7 +38,9 @@ def login(conn: sqlite3.Connection, username: str, password: str) -> dict[str, A
     else:
         ok = security.verify_password(user["password_hash"], password) and bool(user["is_active"])
     if not ok or user is None:
+        throttle.record_failure(username, client_ip)
         raise AppError(401, "invalid_credentials", "Invalid username or password")
+    throttle.record_success(username)
 
     now = utc_now()
     expires = format_ts(datetime.now(timezone.utc) + timedelta(minutes=get_settings().session_ttl_minutes))
